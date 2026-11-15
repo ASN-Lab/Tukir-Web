@@ -15,6 +15,8 @@ export default function LogsPage() {
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState<{ deviceId: string; action: string }>({ deviceId: '', action: '' })
 
+  const [isLive, setIsLive] = useState(true)
+
   useEffect(() => {
     const fetchLogs = async () => {
       try {
@@ -36,8 +38,18 @@ export default function LogsPage() {
         setLoading(false)
       }
     }
+
     fetchLogs()
-  }, [accessToken, filter])
+
+    let interval: NodeJS.Timeout | null = null
+    if (isLive) {
+      interval = setInterval(fetchLogs, 3000) // Polling tiap 3 detik
+    }
+
+    return () => {
+      if (interval) clearInterval(interval)
+    }
+  }, [accessToken, filter, isLive])
 
   const filteredLogs = logs.filter(log =>
     log.action.toLowerCase().includes(search.toLowerCase()) ||
@@ -49,9 +61,21 @@ export default function LogsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-3xl font-bold">Activity Logs</h2>
-        <p className="text-muted-foreground">Historical garage operations and events</p>
+      <div className="flex justify-between items-end">
+        <div>
+          <h2 className="text-3xl font-bold">Activity Logs</h2>
+          <p className="text-muted-foreground">Historical garage operations and events</p>
+        </div>
+        <div className="flex items-center gap-2 bg-accent/50 px-3 py-1.5 rounded-full border">
+          <div className={`h-2 w-2 rounded-full ${isLive ? 'bg-green-500 animate-pulse' : 'bg-muted-foreground'}`} />
+          <span className="text-xs font-medium uppercase tracking-wider">{isLive ? 'Live' : 'Paused'}</span>
+          <button 
+            onClick={() => setIsLive(!isLive)}
+            className="ml-2 text-[10px] bg-primary text-primary-foreground px-2 py-0.5 rounded hover:opacity-90 transition-opacity"
+          >
+            {isLive ? 'Pause' : 'Resume'}
+          </button>
+        </div>
       </div>
 
       {/* Filters */}
