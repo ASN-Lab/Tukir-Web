@@ -59,7 +59,7 @@ export default function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-background">
       <Card className="w-[400px]">
         <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl text-center">Tukir.ID</CardTitle>
+          <CardTitle className="text-2xl text-center">Tukir Dashboard</CardTitle>
           <CardDescription className="text-center">Sign in to the Admin Dashboard</CardDescription>
         </CardHeader>
         <CardContent>

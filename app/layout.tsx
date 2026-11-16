@@ -6,8 +6,8 @@ import Providers from './providers'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'Tukir.ID Admin Dashboard',
-  description: 'IoT Management for Smart Garage & Parking',
+  title: 'Tukir - Smart Bus Parking Assistant',
+  description: 'IoT Management System for Smart Bus Parking & Fleet Monitoring',
 }
 
 export default function RootLayout({

@@ -5,15 +5,18 @@ import { useAuthStore, BASE_URL } from '@/lib/store'
 import { ActivityLog } from '@/types'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Calendar, Search, Filter } from 'lucide-react'
+import { Search, Calendar } from 'lucide-react'
 
 export default function LogsPage() {
   const { accessToken } = useAuthStore()
   const [logs, setLogs] = useState<ActivityLog[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+
+  // Filters
   const [search, setSearch] = useState('')
-  const [filter, setFilter] = useState<{ deviceId: string; action: string }>({ deviceId: '', action: '' })
+  const [actionFilter, setActionFilter] = useState('ALL')
+  const [dateFilter, setDateFilter] = useState('')
 
   const [isLive, setIsLive] = useState(true)
 
@@ -21,10 +24,8 @@ export default function LogsPage() {
     const fetchLogs = async () => {
       try {
         const params = new URLSearchParams()
-        if (filter.deviceId) params.append('deviceId', filter.deviceId)
-        if (filter.action) params.append('action', filter.action)
         params.append('page', '1')
-        params.append('limit', '50')
+        params.append('limit', '100')
 
         const res = await fetch(`${BASE_URL}/activity-logs?${params.toString()}`, {
           headers: { Authorization: `Bearer ${accessToken}` },
@@ -43,101 +44,150 @@ export default function LogsPage() {
 
     let interval: NodeJS.Timeout | null = null
     if (isLive) {
-      interval = setInterval(fetchLogs, 3000) // Polling tiap 3 detik
+      interval = setInterval(fetchLogs, 3000)
     }
 
     return () => {
       if (interval) clearInterval(interval)
     }
-  }, [accessToken, filter, isLive])
+  }, [accessToken, isLive])
 
-  const filteredLogs = logs.filter(log =>
-    log.action.toLowerCase().includes(search.toLowerCase()) ||
-    log.device?.deviceCode.toLowerCase().includes(search.toLowerCase()) ||
-    log.device?.deviceName.toLowerCase().includes(search.toLowerCase())
-  )
-
-  if (loading) return <div className="text-center py-12">Loading...</div>
+  // Filter logic (client-side)
+  const filteredLogs = logs.filter((log) => {
+    const haystack = `${log.action} ${log.device?.deviceCode ?? ''} ${log.device?.deviceName ?? ''}`.toLowerCase()
+    const matchesSearch = haystack.includes(search.toLowerCase())
+    const matchesAction = actionFilter === 'ALL' || log.action === actionFilter
+    const matchesDate = !dateFilter || new Date(log.createdAt).toISOString().startsWith(dateFilter)
+    return matchesSearch && matchesAction && matchesDate
+  })
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-end">
+      <div className="flex justify-between items-end border-b border-slate-200 pb-4">
         <div>
-          <h2 className="text-3xl font-bold">Activity Logs</h2>
-          <p className="text-muted-foreground">Historical garage operations and events</p>
+          <h2 className="text-3xl font-bold tracking-tight text-slate-900">Log Aktivitas Bus</h2>
+          <p className="text-sm text-slate-500">
+            Riwayat operasional gerbang dan indikator sensor secara real-time
+          </p>
         </div>
-        <div className="flex items-center gap-2 bg-accent/50 px-3 py-1.5 rounded-full border">
-          <div className={`h-2 w-2 rounded-full ${isLive ? 'bg-green-500 animate-pulse' : 'bg-muted-foreground'}`} />
-          <span className="text-xs font-medium uppercase tracking-wider">{isLive ? 'Live' : 'Paused'}</span>
-          <button 
-            onClick={() => setIsLive(!isLive)}
-            className="ml-2 text-[10px] bg-primary text-primary-foreground px-2 py-0.5 rounded hover:opacity-90 transition-opacity"
-          >
-            {isLive ? 'Pause' : 'Resume'}
-          </button>
-        </div>
+        <button
+          onClick={() => setIsLive(!isLive)}
+          className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+            isLive
+              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+              : 'bg-slate-100 text-slate-600 border-slate-200'
+          }`}
+        >
+          <span
+            className={`h-2 w-2 rounded-full ${isLive ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`}
+          />
+          {isLive ? 'Live Monitoring' : 'Paused'}
+        </button>
       </div>
 
-      {/* Filters */}
-      <div className="flex gap-4 flex-wrap">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+      {/* Control & Filter Panel */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="relative md:col-span-2">
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
           <Input
-            placeholder="Search logs..."
-            className="pl-9"
+            placeholder="Cari berdasarkan device atau aksi..."
+            className="pl-9 bg-white"
             value={search}
-            onChange={e => setSearch(e.target.value)}
+            onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <Input
-          placeholder="Filter by device code"
-          value={filter.deviceId}
-          onChange={e => setFilter({ ...filter, deviceId: e.target.value })}
-        />
-        <Input
-          placeholder="Filter by action"
-          value={filter.action}
-          onChange={e => setFilter({ ...filter, action: e.target.value })}
-        />
+
+        <select
+          className="px-3 py-2 border border-slate-200 rounded-md text-sm bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          value={actionFilter}
+          onChange={(e) => setActionFilter(e.target.value)}
+        >
+          <option value="ALL">Semua Aksi</option>
+          <option value="GARAGE_OPEN">GARAGE_OPEN</option>
+          <option value="GARAGE_CLOSE">GARAGE_CLOSE</option>
+          <option value="POWER_ON">POWER_ON</option>
+          <option value="POWER_OFF">POWER_OFF</option>
+        </select>
+
+        <div className="relative">
+          <Calendar className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+          <Input
+            type="date"
+            className="pl-9 bg-white"
+            value={dateFilter}
+            onChange={(e) => setDateFilter(e.target.value)}
+          />
+        </div>
       </div>
 
-      {error && <div className="bg-destructive/10 text-destructive p-4 rounded-md">{error}</div>}
+      {error && (
+        <div className="bg-rose-50 text-rose-600 p-4 rounded-md border border-rose-200 text-sm">
+          {error}
+        </div>
+      )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Recent Activity ({filteredLogs.length} entries)</CardTitle>
+      <Card className="shadow-sm border-slate-200">
+        <CardHeader className="bg-slate-50/50 border-b border-slate-100 py-3">
+          <CardTitle className="text-sm font-semibold text-slate-700">
+            Total Aktivitas Ditemukan:{' '}
+            <span className="text-blue-600 font-bold">{filteredLogs.length}</span>
+          </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="border-b">
+              <thead className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
                 <tr>
-                  <th className="text-left py-3 px-4">Time</th>
-                  <th className="text-left py-3 px-4">Device</th>
-                  <th className="text-left py-3 px-4">Action</th>
-                  <th className="text-left py-3 px-4">Payload</th>
+                  <th className="text-left py-3 px-4 font-medium">Waktu</th>
+                  <th className="text-left py-3 px-4 font-medium">Perangkat</th>
+                  <th className="text-left py-3 px-4 font-medium">Aksi</th>
+                  <th className="text-left py-3 px-4 font-medium">Payload Detail</th>
                 </tr>
               </thead>
-              <tbody>
-                {filteredLogs.length === 0 ? (
+              <tbody className="divide-y divide-slate-100">
+                {loading ? (
                   <tr>
-                    <td colSpan={4} className="py-8 text-center text-muted-foreground">
-                      No logs found
+                    <td colSpan={4} className="py-12 text-center text-slate-400">
+                      Memuat data...
+                    </td>
+                  </tr>
+                ) : filteredLogs.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="py-12 text-center text-slate-400">
+                      Tidak ada data log yang sesuai filter
                     </td>
                   </tr>
                 ) : (
-                  filteredLogs.map(log => (
-                    <tr key={log.id} className="border-b hover:bg-accent/50">
-                      <td className="py-3 px-4">{new Date(log.createdAt).toLocaleString()}</td>
-                      <td className="py-3 px-4">
-                        <div>
-                          <span className="font-mono text-xs">{log.device?.deviceCode || 'Unknown'}</span>
-                          <div className="text-xs text-muted-foreground">{log.device?.deviceName}</div>
+                  filteredLogs.map((log, idx) => (
+                    <tr key={log.id} className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/40'}>
+                      <td className="py-3.5 px-4 text-xs font-mono text-slate-600 whitespace-nowrap">
+                        {new Date(log.createdAt).toLocaleString('id-ID')}
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <div className="font-semibold text-slate-800 text-xs">
+                          {log.device?.deviceName || 'Sistem'}
+                        </div>
+                        <div className="text-[10px] text-slate-400 font-mono">
+                          {log.device?.deviceCode || '-'}
                         </div>
                       </td>
-                      <td className="py-3 px-4 font-medium">{log.action}</td>
-                      <td className="py-3 px-4 font-mono text-xs text-muted-foreground truncate max-w-xs">
-                        {JSON.stringify(log.payload || {}).slice(0, 60)}
+                      <td className="py-3.5 px-4">
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold ${
+                            log.action.includes('OPEN')
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : log.action.includes('CLOSE')
+                              ? 'bg-slate-200 text-slate-800'
+                              : log.action.includes('OFF')
+                              ? 'bg-rose-100 text-rose-700'
+                              : 'bg-blue-100 text-blue-800'
+                          }`}
+                        >
+                          {log.action}
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-4 font-mono text-xs text-slate-500 truncate max-w-md">
+                        {JSON.stringify(log.payload ?? {})}
                       </td>
                     </tr>
                   ))

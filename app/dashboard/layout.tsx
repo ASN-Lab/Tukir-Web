@@ -69,7 +69,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <header className="border-b bg-card">
         <div className="flex items-center justify-between p-6">
           <div>
-            <h1 className="text-2xl font-bold">Tukir.ID Admin</h1>
+            <h1 className="text-2xl font-bold">Tukir Admin</h1>
             <p className="text-sm text-muted-foreground">Welcome, {user?.name}</p>
           </div>
           <Button
@@ -91,8 +91,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <NavLink href="/dashboard" label="Overview" />
             <NavLink href="/dashboard/devices" label="Devices" />
             <NavLink href="/dashboard/users" label="Users" />
-            <NavLink href="/dashboard/logs" label="Activity Logs" />
-          </nav>
+            <NavLink href="/dashboard/logs" label="Activity Logs" />          </nav>
         </aside>
         <main className="flex-1 p-6">{children}</main>
       </div>
