@@ -18,8 +18,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://tukir-backend.wasmer.app" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://tukir-backend.wasmer.app" />
+      </head>
       <body className={inter.className}>
-        <Providers>{children}</Providers>
+        <main aria-label="Tukir dashboard application">
+          <Providers>{children}</Providers>
+        </main>
         <Analytics />
       </body>
     </html>
