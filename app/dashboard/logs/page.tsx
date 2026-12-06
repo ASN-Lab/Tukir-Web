@@ -90,6 +90,7 @@ export default function LogsPage() {
         <div className="relative md:col-span-2">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
           <Input
+            aria-label="Cari log"
             placeholder="Cari berdasarkan device atau aksi..."
             className="pl-9 bg-white"
             value={search}
@@ -98,6 +99,7 @@ export default function LogsPage() {
         </div>
 
         <select
+          aria-label="Filter berdasarkan aksi"
           className="px-3 py-2 border border-slate-200 rounded-md text-sm bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
           value={actionFilter}
           onChange={(e) => setActionFilter(e.target.value)}
@@ -113,6 +115,7 @@ export default function LogsPage() {
           <Calendar className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
           <Input
             type="date"
+            aria-label="Pilih tanggal"
             className="pl-9 bg-white"
             value={dateFilter}
             onChange={(e) => setDateFilter(e.target.value)}
@@ -138,10 +141,10 @@ export default function LogsPage() {
             <table className="w-full text-sm">
               <thead className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
                 <tr>
-                  <th className="text-left py-3 px-4 font-medium">Waktu</th>
-                  <th className="text-left py-3 px-4 font-medium">Perangkat</th>
-                  <th className="text-left py-3 px-4 font-medium">Aksi</th>
-                  <th className="text-left py-3 px-4 font-medium">Payload Detail</th>
+                  <th scope="col" className="text-left py-3 px-4 font-medium">Waktu</th>
+                  <th scope="col" className="text-left py-3 px-4 font-medium">Perangkat</th>
+                  <th scope="col" className="text-left py-3 px-4 font-medium">Aksi</th>
+                  <th scope="col" className="text-left py-3 px-4 font-medium">Payload Detail</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -175,12 +178,12 @@ export default function LogsPage() {
                         <span
                           className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold ${
                             log.action.includes('OPEN')
-                              ? 'bg-emerald-100 text-emerald-800'
+                              ? 'bg-emerald-600 text-white'
                               : log.action.includes('CLOSE')
-                              ? 'bg-slate-200 text-slate-800'
+                              ? 'bg-slate-700 text-white'
                               : log.action.includes('OFF')
-                              ? 'bg-rose-100 text-rose-700'
-                              : 'bg-blue-100 text-blue-800'
+                              ? 'bg-rose-700 text-white'
+                              : 'bg-blue-700 text-white'
                           }`}
                         >
                           {log.action}
