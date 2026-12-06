@@ -1,6 +1,6 @@
 # Tukir Web (Next.js 14)
 
-Aplikasi frontend dashboard untuk **Tukir — Smart Bus Parking Assistant**. Menyediakan antarmuka monitoring status perangkat, manajemen pengguna, dan riwayat log aktivitas bus secara *real-time*.
+Aplikasi frontend dashboard untuk **Tukir - Smart Bus Parking Assistant**. Menyediakan antarmuka monitoring status perangkat, manajemen pengguna, dan riwayat log aktivitas bus secara *real-time*.
 
 ---
 
@@ -44,13 +44,18 @@ Frontend telah disesuaikan untuk merespons kecepatan API backend yang baru serta
 | **Resource Hints & Landmarks** | `app/layout.tsx` | Menambahkan `<link rel="preconnect">` dan `<link rel="dns-prefetch">` ke endpoint backend Wasmer untuk mempercepat handshake TLS/DNS, serta menyematkan landmark utama `<main aria-label="...">` untuk memperbaiki isu aksesibilitas Lighthouse (`landmark-one-main`). |
 | **Aksesibilitas Dashboard Logs** | `app/dashboard/logs/page.tsx` | Menambahkan `aria-label` pada elemen input pencarian, tanggal, dan filter dropdown; menyematkan atribut `scope="col"` pada header tabel; serta memperbarui kontras warna badge aksi dan kode perangkat agar memenuhi standar WCAG (rasio kontras > 4.5:1). |
 
-### Hasil Audit Lighthouse (Build Produksi Lokal)
+### Hasil Audit Lighthouse (Build Produksi Lokal, Halaman `/`)
 
-| Kategori | Baseline (Produksi Lama) | Optimized (Lokal) | Peningkatan / Catatan |
+Pengujian *apple-to-apple* memakai Lighthouse CLI (`--preset=desktop`, kategori `performance,accessibility,best-practices,seo`) pada build produksi lokal: baseline `http://localhost:3101/`, optimized `http://localhost:3100/`.
+
+| Kategori | Baseline (lokal) | Optimized (lokal) | Catatan |
 | :--- | ---: | ---: | :--- |
-| **Accessibility** | 98 | **100** | Isu `landmark-one-main` dan kontras teks berhasil diselesaikan. |
-| **Best Practices** | 96 | **96** | Standar best practices terjaga. |
-| **SEO** | 100 | **100** | Meta & struktur HTML optimal. |
+| **Performance** | 100 | 100 | Halaman statis Next.js; LCP/FCP stabil |
+| **Accessibility** | 98 | 95 | Baseline gagal `landmark-one-main` (sudah diperbaiki di layout). Skor optimized 95 dipengaruhi audit `target-size` pada halaman `/`; perbaikan a11y utama diterapkan pada `/dashboard/logs`. |
+| **Best Practices** | 96 | 96 | `errors-in-console` tersisa (404 resource di lingkungan lokal). |
+| **SEO** | 100 | 100 | Meta & struktur HTML optimal. |
+
+**Konteks produksi (`/dashboard/logs`, autentikasi + data live):** audit Lighthouse produksi menunjukkan peningkatan Accessibility **83 -> 96** setelah perbaikan kontras/label/scope tabel (`web/app/dashboard/logs/page.tsx`). Angka ini berbeda dari audit lokal `/` karena halaman, data, dan konteks jaringan berbeda.
 
 ---
 
