@@ -170,7 +170,7 @@ export default function LogsPage() {
                         <div className="font-semibold text-slate-800 text-xs">
                           {log.device?.deviceName || 'Sistem'}
                         </div>
-                        <div className="text-[10px] text-slate-400 font-mono">
+                        <div className="text-[10px] text-slate-600 font-mono">
                           {log.device?.deviceCode || '-'}
                         </div>
                       </td>
